@@ -84,7 +84,9 @@ were checked together for colour-blind separation in both modes. In CSS as `--st
 
 The default base maps (OpenFreeMap's Positron and Dark) are greys, so they are dyed to match the
 page (`mapDye`, `map/dye.ts`): every fill keeps its lightness and takes the page's indigo, a cast
-on land and plainly on water, so map and pane read as one cloth in both modes. A base map of your
+on land and plainly on water, so map and pane read as one cloth in both modes. The dark base map is
+also re-toned (`tone`): land lifted above the sea and place names set light, since as shipped its
+land is darker than its sea and its names grey on black. A base map of your
 own (`map.styleUrl`) keeps its colours. Over it the map prints a graticule (`map/graticule.ts`,
 `GraticuleLayers`): even degrees always, odd ones from zoom 7, each line with its figure; and the
 scale is a striped bar, as on a survey map.

@@ -86,6 +86,12 @@ export interface MapDye {
   land: number;
   /** Sea, lakes and rivers: plainly indigo. */
   water: number;
+  /**
+   * Lightness (OKLCH, 0–1) moved as well, for a base map too dark to read: land, roads and
+   * borders lifted from `floor` by `gain`, the sea set below the land, place names set light on a
+   * dark halo. Left out, every colour keeps its lightness.
+   */
+  tone?: { floor: number; gain: number; sea: number; text: number; halo: number };
 }
 
 /**
@@ -95,7 +101,14 @@ export interface MapDye {
  */
 const MAP_DYE: Record<'light' | 'dark', MapDye> = {
   light: { hue: 268, land: 0.005, water: 0.03 },
-  dark: { hue: 271, land: 0.05, water: 0.06 },
+  // OpenFreeMap's Dark draws land darker than the sea, roads near black and names grey on black:
+  // land is lifted above the sea (which stays near the page's night indigo) and names made light.
+  dark: {
+    hue: 271,
+    land: 0.05,
+    water: 0.06,
+    tone: { floor: 0.17, gain: 0.75, sea: 0.185, text: 0.8, halo: 0.2 },
+  },
 };
 const DYED_STYLE = /^https:\/\/tiles\.openfreemap\.org\/styles\/(positron|dark)\/?$/;
 

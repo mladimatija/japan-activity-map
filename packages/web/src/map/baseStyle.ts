@@ -76,25 +76,41 @@ const colourOf = (value: unknown): string | undefined => {
 const isWater = (layer: LayerSpecification) =>
   layer.type === 'fill' && 'source-layer' in layer && layer['source-layer'] === 'water';
 
-const COLOUR_PAINT = [
-  'background-color',
-  'fill-color',
-  'fill-outline-color',
-  'fill-extrusion-color',
-];
+const FILLS = ['background-color', 'fill-color', 'fill-outline-color', 'fill-extrusion-color'];
 
-/** A layer's fills (and rivers' lines) dyed: water plainly, the rest with a cast (map/dye.ts). */
+/**
+ * A layer dyed (map/dye.ts): water plainly, the rest with a cast. With a `tone` (a base map too
+ * dark to read) lines and place names are dyed too: land and roads lifted, the sea set under the
+ * land, names light on a dark halo.
+ */
 const dyeLayer = (layer: LayerSpecification, dye: MapDye): LayerSpecification => {
+  if (!('paint' in layer) || !layer.paint) return layer;
+  const { tone } = dye;
   const wet =
     isWater(layer) ||
     ('source-layer' in layer && layer['source-layer'] === 'waterway' && layer.type === 'line');
-  const keys = wet && layer.type === 'line' ? ['line-color'] : COLOUR_PAINT;
-  if (!('paint' in layer) || !layer.paint || (layer.type === 'line' && !wet)) return layer;
+  const lift = tone ? (lightness: number) => tone.floor + tone.gain * lightness : undefined;
+  const how = (key: string): [chroma: number, to?: (lightness: number) => number] | undefined => {
+    if (layer.type === 'symbol')
+      return !tone
+        ? undefined
+        : key === 'text-color'
+          ? [dye.land / 2, () => tone.text]
+          : key === 'text-halo-color'
+            ? [dye.land, () => tone.halo]
+            : undefined;
+    if (wet)
+      return key === 'line-color' || FILLS.includes(key)
+        ? [dye.water, tone ? () => tone.sea : undefined]
+        : undefined;
+    if (layer.type === 'line') return tone && key === 'line-color' ? [dye.land, lift] : undefined;
+    return FILLS.includes(key) ? [dye.land, lift] : undefined;
+  };
   const paint = Object.fromEntries(
-    Object.entries(layer.paint).map(([key, value]) => [
-      key,
-      keys.includes(key) ? dyeValue(value, dye.hue, wet ? dye.water : dye.land) : value,
-    ]),
+    Object.entries(layer.paint).map(([key, value]) => {
+      const rule = how(key);
+      return [key, rule ? dyeValue(value, dye.hue, rule[0], rule[1]) : value];
+    }),
   );
   return { ...layer, paint } as LayerSpecification;
 };
@@ -162,7 +178,11 @@ export const prepareStyle = (
     const filter = (layer.filter ? ['all', layer.filter, within] : within) as FilterSpecification;
     return { ...layer, filter };
   });
-  const firstLabel = layers.findIndex((layer) => layer.type === 'symbol');
+  // The mask goes over everything that is not a label: after the last fill or line, so a style
+  // that names its waters early (before its roads) does not leave the roads of other countries
+  // above it. -1 when the style has no labels after that.
+  const lastDrawn = layers.findLastIndex((layer) => layer.type !== 'symbol');
+  const firstLabel = lastDrawn + 1 < layers.length ? lastDrawn + 1 : -1;
   const maskLayer: LayerSpecification = {
     id: MASK_ID,
     type: 'fill',

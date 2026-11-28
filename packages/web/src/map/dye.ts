@@ -92,23 +92,30 @@ const hexOf = (channel: number) =>
     .toString(16)
     .padStart(2, '0');
 
-/** One colour dyed: its lightness kept, the hue and chroma given. Anything else comes back as is. */
-export const dyeColour = (text: string, hue: number, chroma: number): string => {
+/** How a dye moves a colour's lightness (0–1): left as it is when not given. */
+export type Tone = (lightness: number) => number;
+
+/**
+ * One colour dyed: the hue and chroma given, its lightness kept or moved by `tone`. Anything that
+ * is not a colour comes back as is.
+ */
+export const dyeColour = (text: string, hue: number, chroma: number, tone?: Tone): string => {
   const colour = parseColour(text);
   if (!colour) return text;
-  const [red, green, blue] = fromOklch(lightnessOf(colour), chroma, hue);
+  const lightness = lightnessOf(colour);
+  const [red, green, blue] = fromOklch(clamp(tone ? tone(lightness) : lightness), chroma, hue);
   const alpha = colour[3] < 1 ? hexOf(colour[3]) : '';
   return `#${hexOf(red)}${hexOf(green)}${hexOf(blue)}${alpha}`;
 };
 
 /** Every colour inside a paint value (a string, an expression, zoom stops) dyed; the rest kept. */
-export const dyeValue = (value: unknown, hue: number, chroma: number): unknown =>
+export const dyeValue = (value: unknown, hue: number, chroma: number, tone?: Tone): unknown =>
   typeof value === 'string'
-    ? dyeColour(value, hue, chroma)
+    ? dyeColour(value, hue, chroma, tone)
     : Array.isArray(value)
-      ? value.map((part) => dyeValue(part, hue, chroma))
+      ? value.map((part) => dyeValue(part, hue, chroma, tone))
       : value && typeof value === 'object'
         ? Object.fromEntries(
-            Object.entries(value).map(([key, part]) => [key, dyeValue(part, hue, chroma)]),
+            Object.entries(value).map(([key, part]) => [key, dyeValue(part, hue, chroma, tone)]),
           )
         : value;
