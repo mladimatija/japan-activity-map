@@ -495,6 +495,16 @@ export const Empty = ({
 );
 
 /** A quiet explanatory line under a heading. */
+/** A day, said in the visitor's language and marked up as the date it is. */
+export const Day = ({ day, className }: { day: string | null | undefined; className?: string }) =>
+  day ? (
+    <time dateTime={day} className={className}>
+      {date(day)}
+    </time>
+  ) : (
+    <>–</>
+  );
+
 export const Note = ({ className, ...props }: ComponentProps<'p'>) => (
   <p className={cn('mb-2 text-xs text-muted-foreground', className)} {...props} />
 );

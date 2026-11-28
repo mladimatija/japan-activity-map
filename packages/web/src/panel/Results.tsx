@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 import {
   ClearFilters,
+  Day,
   Empty,
   GROUP_ROW,
   GroupChevron,
@@ -20,7 +21,7 @@ import { VirtualRows } from '../components/VirtualRows.tsx';
 import type { ActivityRecord, Data } from '../data.ts';
 import { derive, figuresOf, type Metric, METRICS, summarise } from '../filters.ts';
 import { REGIONS } from '@jam/core/prefectures';
-import { date, distanceText, heightText, typeLabel } from '../format.ts';
+import { distanceText, heightText, typeLabel } from '../format.ts';
 import { setHover, useHovered } from '../hover.ts';
 import { TypeIcon } from '../icons.tsx';
 import { TYPE_COLORS } from '../map/palette.ts';
@@ -91,7 +92,9 @@ const ActivityRow = ({ activity }: { activity: ActivityRecord }) => {
           </>
         }
       />
-      <RowSide>{date(activity.date)}</RowSide>
+      <RowSide>
+        <Day day={activity.date} />
+      </RowSide>
     </RowButton>
   );
 };

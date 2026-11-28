@@ -463,6 +463,12 @@ malformed or unknown in a link (a value that isn't one, a list or prefecture tha
 dropped quietly, and a link to something no longer published (an activity behind a new privacy
 zone, a regrouped route) opens with nothing selected.
 
+The browser tab's title follows the view too: the place, route, activity or prefecture that is
+open, then the list when it is one of its items, then the site's title, for example
+`北岳 · 日本百名山 · My map`. Bookmarks and history entries then say where they lead. Dates in the
+panels and pages are `<time>` elements with the day in `datetime`, so a screen reader or a
+translation tool reads them as dates whatever the display language.
+
 ### Remembered choices
 
 Choices are kept in the browser's local storage, so the next visit carries on where the last one

@@ -70,9 +70,21 @@ export const SITE_STEPS: Step[] = [
     affects: BUILD,
   }),
   setting('site.description', 'site', 'text', 'Site description', 'site', ['site', 'description'], {
-    help: 'One line for search engines and link previews. May be empty.',
+    help: 'One line shown when a link to the site is pasted somewhere, and to search engines if they may list it. May be empty.',
     affects: BUILD,
   }),
+  setting(
+    'site.indexing',
+    'site',
+    'confirm',
+    'Let search engines list the site?',
+    'site',
+    ['site', 'indexing'],
+    {
+      help: 'Off: the page asks search engines not to list it. Anyone with the address can still open it.',
+      affects: BUILD,
+    },
+  ),
 
   setting('map.styleUrl', 'map', 'text', 'Map style (light)', 'site', ['map', 'styleUrl'], {
     help: 'Any MapLibre style address. OpenFreeMap Positron needs no key.',

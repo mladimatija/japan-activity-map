@@ -1,7 +1,8 @@
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 
 import { build } from '../build/run.ts';
 import { isDemoBuild, storeMarker } from '../demo/marker.ts';
+import { applySiteHead } from '../deploy/head.ts';
 import { loadCatalog } from '../match/catalog.ts';
 import { buildReview, logReview } from '../match/review.ts';
 import { ROOT_DIR, shownPath } from '../paths.ts';
@@ -81,6 +82,8 @@ export const buildCommand = async (context: CommandContext): Promise<number> => 
       );
       return 1;
     }
+    // The web app beside the data, when it is built already: its head follows the settings.
+    applySiteHead(dirname(outDir), config.site.site);
     log.info(`Built into ${shownPath(outDir)}.`);
     if (demo) log.info('Demo data: made-up activities, not for publishing.');
     return 0;

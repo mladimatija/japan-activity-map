@@ -24,6 +24,7 @@ const MapView = lazy(() =>
 import { settle, syncWithAddress } from './url.ts';
 import { t } from './i18n.ts';
 import { cn } from './lib/utils.ts';
+import { titleOf } from './title.ts';
 
 const DARK = '(prefers-color-scheme: dark)';
 const onDarkChange = (listener: () => void) => {
@@ -80,9 +81,12 @@ export const App = () => {
     ensureLoaded(useStore.getState(), data);
     return useStore.subscribe(() => ensureLoaded(useStore.getState(), data));
   }, [data]);
+  // The tab's title says what is open: a bookmark or a history entry is then worth reading.
+  const selection = useStore((state) => state.selection);
+  const list = useStore((state) => state.list);
   useEffect(() => {
-    if (data) document.title = data.meta.site.title;
-  }, [data]);
+    if (data) document.title = titleOf(data, { page, list, selection }, lang);
+  }, [data, page, list, selection, lang]);
 
   if (error) {
     return (

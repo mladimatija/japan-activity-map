@@ -3,6 +3,7 @@
  * a half-finished run never reaches the public site.
  */
 import { existsSync } from 'node:fs';
+import { applySiteHead } from '../deploy/head.ts';
 import { TOKEN_EXIT } from './yamap.ts';
 import { join, resolve } from 'node:path';
 
@@ -73,6 +74,8 @@ export const updateCommand = async (
       },
     });
     if (result.missing) log.error(`Could not run ${file}.`);
+    // A fresh page has the default head: set it from the settings again.
+    if (result.code === 0) applySiteHead(dist, config.site.site);
     return result.code;
   };
   const steps: UpdateStep[] = [

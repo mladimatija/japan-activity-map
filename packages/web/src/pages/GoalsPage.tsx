@@ -1,14 +1,13 @@
 import { LocateFixedIcon, MapIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import { TextLink } from '../components/app.tsx';
+import { Day, TextLink } from '../components/app.tsx';
 import { Button } from '../components/ui/button.tsx';
 import { MiniBar } from '../shell/ListPicker.tsx';
 import type { ActivityRecord, Data } from '../data.ts';
 import { derive, MONTHS } from '../filters.ts';
 import {
   clock,
-  date,
   distanceText,
   duration,
   heightText,
@@ -247,7 +246,7 @@ const Records = ({ activities }: { activities: readonly ActivityRecord[] }) => {
                         <TextLink
                           onClick={() => showOnMap({ kind: 'activity', id: record.activity.id })}
                         >
-                          {date(record.activity.date)} · {activityName(record.activity)}
+                          <Day day={record.activity.date} /> · {activityName(record.activity)}
                         </TextLink>
                       </td>
                     </tr>
@@ -527,7 +526,9 @@ const Races = ({ activities }: { activities: readonly ActivityRecord[] }) => {
           <tbody>
             {races.map((race) => (
               <tr key={race.id}>
-                <td className="pr-3 whitespace-nowrap text-muted-foreground">{date(race.date)}</td>
+                <td className="pr-3 whitespace-nowrap text-muted-foreground">
+                  <Day day={race.date} />
+                </td>
                 <td className="max-w-56 pr-3">
                   <TextLink onClick={() => showOnMap({ kind: 'activity', id: race.id })}>
                     <span className="font-semibold">{activityName(race)}</span>

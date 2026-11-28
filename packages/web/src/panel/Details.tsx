@@ -2,6 +2,7 @@ import { ChevronLeftIcon, ExternalLinkIcon, TrophyIcon } from 'lucide-react';
 import { type ReactNode, useRef } from 'react';
 
 import {
+  Day,
   Empty,
   Eyebrow,
   Facts,
@@ -20,7 +21,6 @@ import type { ActivityRecord, Data, List, ListItem } from '../data.ts';
 import { REGIONS } from '@jam/core/prefectures';
 import {
   clock,
-  date,
   distanceText,
   duration,
   heightText,
@@ -175,7 +175,7 @@ const Timeline = ({
             onBlur={() => setHover(null)}
           >
             <span className="w-23 flex-none text-compact text-muted-foreground tabular-nums">
-              {date(activity.date)}
+              <Day day={activity.date} />
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate">{activityName(activity)}</span>
@@ -276,9 +276,9 @@ const PlaceDetail = ({ data, list, item }: { data: Data; list: List; item: ListI
           ...(hidden
             ? []
             : ([
-                ['First', item.first ? date(item.first) : t('Not yet')],
+                ['First', item.first ? <Day key="first" day={item.first} /> : t('Not yet')],
                 ...(item.latest && item.latest !== item.first
-                  ? ([['Latest', date(item.latest)]] as [string, ReactNode][])
+                  ? ([['Latest', <Day key="latest" day={item.latest} />]] as [string, ReactNode][])
                   : []),
               ] as [string, ReactNode][])),
         ]}
@@ -468,9 +468,11 @@ const RouteItemDetail = ({ data, list, item }: { data: Data; list: List; item: L
                 .join(listJoin(lang)) || '–'}
             </span>,
           ],
-          ...(item.first ? ([['First', date(item.first)]] as [string, ReactNode][]) : []),
+          ...(item.first
+            ? ([['First', <Day key="first" day={item.first} />]] as [string, ReactNode][])
+            : []),
           ...(item.latest && item.latest !== item.first
-            ? ([['Latest', date(item.latest)]] as [string, ReactNode][])
+            ? ([['Latest', <Day key="latest" day={item.latest} />]] as [string, ReactNode][])
             : []),
         ]}
       />
@@ -537,7 +539,7 @@ const ActivityDetail = ({ data, id }: { data: Data; id: string }) => {
           >
             <TypeIcon type={activity.type} />
             <span className="text-muted-foreground">
-              {typeLabel(activity.type)} · {date(activity.date)}
+              {typeLabel(activity.type)} · <Day day={activity.date} />
               {activity.time ? ` ${activity.time}` : ''}
             </span>
           </span>
@@ -834,8 +836,8 @@ const RouteDetail = ({ data, id }: { data: Data; id: string }) => {
             varies ? 'Median pace' : 'Median',
             varies ? paceOrSpeed(route.type, 1000, route.medianPaceS) : duration(route.medianS),
           ],
-          ['First', date(route.first)],
-          ['Latest', date(route.latest)],
+          ['First', <Day key="first" day={route.first} />],
+          ['Latest', <Day key="latest" day={route.latest} />],
         ]}
       />
       <RouteTimes route={route} activities={activities} />

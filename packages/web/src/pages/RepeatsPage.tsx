@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { ClearFilters, Empty } from '../components/app.tsx';
+import { ClearFilters, Day, Empty } from '../components/app.tsx';
 import { Button } from '../components/ui/button.tsx';
 import {
   Table,
@@ -145,8 +145,12 @@ const RepeatTable = ({ rows, what }: { rows: Repeat[]; what: string }) => {
                 </button>
               </TableHead>
               <TableCell className="text-right tabular-nums">{row.count}</TableCell>
-              <TableCell className="tabular-nums max-md:hidden">{date(row.first)}</TableCell>
-              <TableCell className="tabular-nums">{date(row.latest)}</TableCell>
+              <TableCell className="tabular-nums max-md:hidden">
+                <Day day={row.first} />
+              </TableCell>
+              <TableCell className="tabular-nums">
+                <Day day={row.latest} />
+              </TableCell>
               <TableCell className="text-right tabular-nums">{duration(row.fastestS)}</TableCell>
             </TableRow>
           ))}

@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path';
 
 import { isDemoBuild } from '../demo/marker.ts';
 import { type FetchJson, headersFile, HeadersError, mapOrigins } from '../deploy/headers.ts';
+import { applySiteHead } from '../deploy/head.ts';
 import { deployMissing, HOSTS } from '../deploy/hosts.ts';
 import { ROOT_DIR, shownPath } from '../paths.ts';
 import { openStore } from '../store/store.ts';
@@ -12,7 +13,15 @@ import { auditFolder } from './privacy.ts';
 import type { CommandContext } from './types.ts';
 
 /** What `jam build` and `pnpm web:build` put in the folder, and the file deploy adds. */
-const EXPECTED = new Set(['index.html', 'assets', 'data', '_headers']);
+const EXPECTED = new Set([
+  'index.html',
+  'assets',
+  'data',
+  '_headers',
+  'favicon.svg',
+  'apple-touch-icon.png',
+  'share.png',
+]);
 
 const fetchJson: FetchJson = async (url) => {
   const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
@@ -63,6 +72,14 @@ export const deployCommand = async (context: CommandContext): Promise<number> =>
       `${shownPath(dir)} also holds ${strays.join(', ')}, which neither build put there. Everything in the folder is uploaded.`,
     );
 
+  // The page's title, description and whether it may be listed, as the settings have them now.
+  if (!flags.dryRun && !applySiteHead(dir, config.site.site))
+    log.warn(
+      `${shownPath(dir)}/index.html was built by an older version of the web app, so its title and description are not set from the settings. Run \`pnpm web:build\`.`,
+    );
+  if (!config.site.site.indexing)
+    log.info('Search engines are asked not to list the site (site.indexing is off).');
+
   let origins: string[];
   try {
     const lookup = process.env.JAM_DEPLOY_NO_LOOKUP ? undefined : fetchJson;
@@ -81,7 +98,12 @@ export const deployCommand = async (context: CommandContext): Promise<number> =>
     );
     // A host that cannot send headers gets the policy in the page instead (its upload sees to it).
     if (host.headersFile) {
-      const headers = headersFile(origins, config.site.site.baseUrl, config.site.deploy.host);
+      const headers = headersFile(
+        origins,
+        config.site.site.baseUrl,
+        config.site.deploy.host,
+        config.site.site.indexing,
+      );
       if (!flags.dryRun) writeFileSync(join(dir, '_headers'), headers);
     }
   } catch (error) {

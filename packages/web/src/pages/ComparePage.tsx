@@ -3,7 +3,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { useMemo, useState } from 'react';
 import MapGL, { Layer, NavigationControl, Source, type ViewState } from 'react-map-gl/maplibre';
 
-import { ClearFilters, Empty, Loading, SortSelect, TextLink } from '../components/app.tsx';
+import { ClearFilters, Day, Empty, Loading, SortSelect, TextLink } from '../components/app.tsx';
 import { Share2Icon } from 'lucide-react';
 
 import { Button } from '../components/ui/button.tsx';
@@ -487,7 +487,7 @@ const ProfileWall = ({ data, derived }: { data: Data; derived: Derived }) => {
                 </svg>
                 <span className="truncate font-semibold">{activityName(activity)}</span>
                 <span className="text-muted-foreground tabular-nums">
-                  {date(activity.date)} ·{' '}
+                  <Day day={activity.date} /> ·{' '}
                   {t('{height} climb', { height: heightText(activity.gainM) })} ·{' '}
                   {t('{height} top', { height: heightText(z1) })}
                 </span>

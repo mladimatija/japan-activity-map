@@ -89,8 +89,9 @@ A site that is never deployed works locally as before.
      your own, the `pages.dev` copies are marked `noindex`.
    - GitHub Pages: as a `<meta>` element in the pushed copy of `index.html`. `dist/` isn't
      changed.
-4. Runs the privacy audit over the whole folder (`docs/privacy.md`). A failure stops here.
-5. Publishes, with the host's own tool as a separate program: `wrangler@4`, `netlify-cli@27`
+4. Writes the page's head from `site.jsonc` (see _Search engines and link previews_ below).
+5. Runs the privacy audit over the whole folder (`docs/privacy.md`). A failure stops here.
+6. Publishes, with the host's own tool as a separate program: `wrangler@4`, `netlify-cli@27`
    (both downloaded by pnpm when needed, neither a dependency of this repository), or `git`. A
    token is handed over in the tool's environment, never on the command line, and is replaced in
    anything it prints.
@@ -104,6 +105,28 @@ A site that is never deployed works locally as before.
 
 If the map is empty on the published site but fine locally, the style loads tiles from an address
 deploy couldn't see. The browser console names it; add it to `deploy.extraHosts`.
+
+### Search engines and link previews
+
+The site is a personal map, so by default it asks not to be listed. `site.indexing` in `site.jsonc`
+is `false` unless you set it:
+
+- Off: the page carries `<meta name="robots" content="noindex">`, and on Cloudflare Pages and
+  Netlify every response also carries `X-Robots-Tag: noindex`. Search engines that follow the rule
+  leave the site out. Anyone with the address can still open it, so this isn't privacy; what is
+  and isn't published is decided by the build (`docs/privacy.md`).
+- On: neither is sent. There's no `robots.txt` or sitemap, and the page is one address whose
+  content is drawn by script, so expect a single entry with the title and description.
+
+The same step writes what a pasted link shows in a chat or a post: `site.title` as the page title
+and preview title, `site.description` as the line under it, and, once `site.baseUrl` is set, the
+canonical address and a preview picture (`share.png`, a drawing of Japan with made-up pins; it shows
+none of your data). Without `site.baseUrl` the preview is text only, since a preview picture needs
+a full address. `jam build` and `jam update` write the same head into `dist/index.html` when the web
+app is built, so a local copy matches.
+
+To use your own preview picture or icon, replace `packages/web/public/share.png` (1200 by 630),
+`favicon.svg` or `apple-touch-icon.png` (180 by 180) and build the web app again.
 
 ### An address of your own
 

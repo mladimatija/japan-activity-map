@@ -3,7 +3,11 @@
     "title": "Japan Activity Map",
     // Public address of the site, used for links and the share image. Leave out until deployed.
     // "baseUrl": "https://map.example.com",
-    "description": ""
+    // One line shown when a link to the site is pasted somewhere.
+    "description": "",
+    // Whether search engines may list the site. Off, the page and its host both say "noindex";
+    // anyone with the address can still open it.
+    "indexing": false
   },
   // Which activities the site is built from: "strava" (what `pnpm jam sync strava` fetched), "gpx"
   // (what `pnpm jam sync gpx` imported, docs/gpx.md) "garmin" (what `pnpm jam sync garmin`

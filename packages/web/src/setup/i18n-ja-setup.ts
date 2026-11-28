@@ -270,6 +270,11 @@ export const SETUP_JA: Record<string, string> = {
   'what the list build left open': 'リストのビルドで未解決のまま残った点',
   'Japan Activity Map setup': 'Japan Activity Map セットアップ',
   'Back to start': '最初の画面に戻る',
+  'Let search engines list the site?': '検索エンジンにサイトを掲載させますか？',
+  'Off: the page asks search engines not to list it. Anyone with the address can still open it.':
+    'オフ：ページが検索エンジンに掲載しないよう求めます。アドレスを知っている人は引き続き開けます。',
+  'One line shown when a link to the site is pasted somewhere, and to search engines if they may list it. May be empty.':
+    'サイトへのリンクがどこかに貼られたときに表示される1行です。検索エンジンへの掲載を許可している場合はそこにも使われます。空欄でもかまいません。',
   'Activity type for YAMAP activities': 'YAMAP の活動の種類',
   'Copy your sign-in token from yamap.com.': 'yamap.com からサインイン用トークンをコピーします。',
   'Each track is one request; the next run carries on with the rest.':

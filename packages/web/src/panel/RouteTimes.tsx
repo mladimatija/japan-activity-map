@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
 
-import { Chip, Note } from '../components/app.tsx';
+import { Chip, Day, Note } from '../components/app.tsx';
 import { type Season, SEASONS, seasonOf } from '../filters.ts';
 
 import type { ActivityRecord, Route } from '../data.ts';
@@ -266,7 +266,7 @@ export const RouteTimes = ({
           );
         })}
         <text x={PAD.left} y={H - 4} className="fill-muted-foreground text-axis">
-          {date(runs.at(-1)?.date)}
+          <Day day={runs.at(-1)?.date} />
         </text>
         <text
           x={W - PAD.right}
@@ -274,7 +274,7 @@ export const RouteTimes = ({
           textAnchor="end"
           className="fill-muted-foreground text-axis"
         >
-          {date(runs[0]?.date)}
+          <Day day={runs[0]?.date} />
         </text>
       </svg>
       <figcaption className="mt-1 text-xs text-muted-foreground">

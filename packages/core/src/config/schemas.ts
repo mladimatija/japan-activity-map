@@ -43,8 +43,14 @@ export const siteOptionsSchema = z.strictObject({
   site: z
     .strictObject({
       title: z.string().min(1).default('Japan Activity Map'),
+      /** One line for link previews, and for search engines when `indexing` is on. */
       description: z.string().default(''),
       baseUrl: z.url().optional(),
+      /**
+       * Whether search engines may list the site. Off: the page and its host both say "noindex".
+       * The site stays reachable by anyone with its address either way.
+       */
+      indexing: z.boolean().default(false),
     })
     .prefault({}),
   /** Which activities the site is built from (docs/gpx.md). The sheet's own rows always count. */

@@ -146,6 +146,8 @@ export const headersFile = (
   origins: readonly string[],
   baseUrl: string | undefined,
   host: 'cloudflare' | 'netlify' | 'github' = 'cloudflare',
+  /** Whether search engines may list the site (site.indexing). */
+  indexing = true,
 ): string => {
   const everywhere = [
     `Content-Security-Policy: ${contentPolicy(origins)}`,
@@ -153,6 +155,8 @@ export const headersFile = (
     'X-Frame-Options: DENY',
     'Referrer-Policy: strict-origin-when-cross-origin',
     'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    // Said by the host as well as by the page, for crawlers that read only one of the two.
+    ...(indexing ? [] : ['X-Robots-Tag: noindex']),
   ];
   const lines = ['/*', ...everywhere.map((line) => `  ${line}`), ''];
   // The app's files carry a hash of their content in their names, so a copy never goes stale.
