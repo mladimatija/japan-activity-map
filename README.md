@@ -1,5 +1,7 @@
 # Japan Activity Map
 
+[![ko-fi](https://img.shields.io/badge/Ko--fi-Support-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/D1D51ZGOQK)
+
 A personal map of Japan that ticks off famous peaks, trails and pilgrimage routes as you hike, run
 and ride them.
 
@@ -238,6 +240,14 @@ Node.js 26, so the command-line tool has no build step.
 | `pnpm check:bundle`   | The size budget of the web app's code, after `pnpm web:build`                               |
 | `pnpm check:demo`     | `jam demo` itself                                                                           |
 | `pnpm check:deploy`   | Deploying to each host, against stand-ins; uploads nothing                                  |
+
+## Like this?
+
+If you enjoy your map:
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/D1D51ZGOQK)
+
+Free either way.
 
 ## Licence
 
