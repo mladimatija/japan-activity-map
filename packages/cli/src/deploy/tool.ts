@@ -12,11 +12,16 @@ import { PNPM, type RunResult, runLines } from '../process.ts';
 export interface Tool {
   /** The npm package and release line, for example wrangler@4. */
   package: string;
+  /**
+   * The program in it to run. Named, because pnpm won't guess for a package with more than one
+   * (netlify-cli has netlify and ntl, wrangler has wrangler and wrangler2).
+   */
+  bin: string;
 }
 
 /** The release lines the commands in hosts.ts were written against. */
-export const WRANGLER: Tool = { package: 'wrangler@4' };
-export const NETLIFY: Tool = { package: 'netlify-cli@27' };
+export const WRANGLER: Tool = { package: 'wrangler@4', bin: 'wrangler' };
+export const NETLIFY: Tool = { package: 'netlify-cli@27', bin: 'netlify' };
 
 /**
  * Stand-ins for the dev checks, which run the command as a program of its own and so can only
@@ -55,12 +60,12 @@ export const runTool = async (tool: Tool, run: ToolRun, log: Logger): Promise<Ru
   const programs = stub
     ? [{ file: process.execPath, args: [stub] }]
     : [
-        { file: PNPM, args: ['dlx', tool.package] },
+        { file: PNPM, args: [`--package=${tool.package}`, 'dlx', tool.bin] },
         // npm comes with Node, so this one is there even where pnpm is not on the PATH (a
         // scheduled run).
         {
           file: join(dirname(process.execPath), process.platform === 'win32' ? 'npx.cmd' : 'npx'),
-          args: ['--yes', tool.package],
+          args: ['--yes', `--package=${tool.package}`, tool.bin],
         },
       ];
   const env = {
