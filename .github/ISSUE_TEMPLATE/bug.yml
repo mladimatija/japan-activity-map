@@ -76,7 +76,7 @@ body:
     attributes:
       label: Versions
       description: The commit (`git rev-parse --short HEAD`), `node -v` and `pnpm -v`, your operating system, the browser for web problems, and the host for deploy problems.
-      placeholder: a1b2c3d, Node 26.13.1, pnpm 12.21.0, macOS 26, Firefox 150, Cloudflare Pages
+      placeholder: a1b2c3d, Node 26.15.1, pnpm 12.21.0, macOS 26, Firefox 150, Cloudflare Pages
     validations:
       required: true
   - type: checkboxes

@@ -18,7 +18,7 @@ see `SECURITY.md`.
 
 ## Setup
 
-You need Node.js 26.13.1 (`.node-version`) and pnpm 12.21.0 (`packageManager` in `package.json`).
+You need Node.js 26.15.1 (`.node-version`) and pnpm 12.21.0 (`packageManager` in `package.json`).
 The [Vite+](https://viteplus.dev) command `vp` can pick both for you.
 
 ```sh

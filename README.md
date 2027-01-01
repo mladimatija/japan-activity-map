@@ -152,7 +152,7 @@ Everything below is for working on the code.
 
 ## Requirements
 
-- Node.js 26.13.1 (pinned in `.node-version`, `.nvmrc` and `package.json`)
+- Node.js 26.15.1 (pinned in `.node-version`, `.nvmrc` and `package.json`)
 - pnpm 12.21.0 (pinned in `package.json`)
 - Optional: the [Vite+](https://viteplus.dev) global CLI (`vp`), which picks the pinned Node.js and
   pnpm versions for you
