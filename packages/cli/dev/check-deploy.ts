@@ -364,14 +364,43 @@ rmSync(join(dist, 'notes.txt'));
   const draft = netlify('ok', 'deploy', '--dir', dist, '--branch', 'try-out', '--create');
   const args = netlifyCalls()[0]?.args.join(' ') ?? '';
   check(
-    'Netlify: --branch is a draft under that name, --create names the project and team',
+    'Netlify: --branch is a draft under that name',
     draft.code === 0 &&
       args.includes('--alias try-out') &&
       !args.includes('--prod') &&
-      args.includes('--site-name my-map --team my-team') &&
       draft.text.includes('the public site is unchanged'),
     args,
   );
+  check(
+    'Netlify: --create with a project that is already there uploads to it and makes none',
+    netlifyCalls().length === 1 && args.includes('--site my-map') && !args.includes('--site-name'),
+    JSON.stringify(netlifyCalls().map((each) => each.args)),
+  );
+  rmSync(netlifyLog);
+  const made = netlify('no-site', 'deploy', '--dir', dist, '--create');
+  const steps = netlifyCalls().map((each) => each.args.join(' '));
+  check(
+    'Netlify: --create with no such project makes one of exactly that name in the team, then uploads',
+    made.code === 0 &&
+      steps.length === 3 &&
+      steps[1] ===
+        'api createSiteInTeam --data {"account_slug":"my-team","body":{"name":"my-map"}}' &&
+      steps[2] === steps[0] &&
+      steps[2]?.includes('--site my-map --prod') === true &&
+      !made.text.includes('not-for-the-log'),
+    `${made.text}\n${steps.join('\n')}`,
+  );
+  rmSync(netlifyLog);
+  const taken = netlify('name-taken', 'deploy', '--dir', dist, '--create');
+  check(
+    "Netlify: a name that is someone else's stops there, with no project of another name",
+    taken.code === 1 &&
+      taken.text.includes('in use by someone else') &&
+      netlifyCalls().length === 2 &&
+      !netlifyCalls().some((each) => each.args.includes('--site-name')),
+    taken.text,
+  );
+  rmSync(netlifyLog);
   const none = netlify('no-site', 'deploy', '--dir', dist);
   check(
     'Netlify: a project it does not have: says how to create it',

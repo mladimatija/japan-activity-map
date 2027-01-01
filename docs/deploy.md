@@ -99,7 +99,7 @@ A site that is never deployed works locally as before.
 | Option            | What it does                                                                                     |
 | ----------------- | ------------------------------------------------------------------------------------------------ |
 | `--dry-run`       | Every check and the audit; writes nothing, sends nothing                                         |
-| `--create`        | Create the project first (Cloudflare Pages, Netlify)                                             |
+| `--create`        | Create the project if the account has none of that name (Cloudflare Pages, Netlify)              |
 | `--branch <name>` | Publish as a preview under that name (Cloudflare Pages, Netlify); the public site stays as it is |
 | `--dir <folder>`  | Publish another folder than `dist`                                                               |
 

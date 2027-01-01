@@ -22,7 +22,7 @@ export interface Upload {
   dir: string;
   /** Set for a preview: its name. Unset: the public site. */
   preview: string | undefined;
-  /** Make the project first. */
+  /** Make the project first, when the account has none of that name. */
   create: boolean;
   /** The addresses the page may load from, for a host that cannot send headers. */
   origins: readonly string[];
@@ -115,6 +115,11 @@ const cloudflare: Host = {
         : undefined,
 };
 
+/** What Netlify's tool says when the account has no project of the name it was given. */
+const NO_NETLIFY_PROJECT =
+  /project (with name )?("[^"]*" )?(not|cannot be) found|site not found|no site id|could not find (the )?(site|project)/i;
+const NETLIFY_CREATE_FAILED = 'Netlify did not create the project.';
+
 const netlify: Host = {
   name: 'Netlify',
   headersFile: true,
@@ -131,41 +136,66 @@ const netlify: Host = {
     const { netlifyToken = '' } = secretsOf(config);
     // Away from the repository: there the tool would look for a site to build, and ask which.
     const cwd = mkdtempSync(join(tmpdir(), 'jam-netlify-'));
-    try {
-      return await runTool(
+    const netlifyCli = (args: string[], log: Logger) =>
+      runTool(
         NETLIFY,
-        {
-          cwd,
-          env: { NETLIFY_AUTH_TOKEN: netlifyToken },
-          secrets: [netlifyToken],
-          args: [
-            'deploy',
-            '--dir',
-            upload.dir,
-            '--no-build',
-            // --site-name creates the project when the account has none of that name.
-            ...(upload.create
-              ? ['--site-name', projectName, ...(team ? ['--team', team] : [])]
-              : ['--site', projectName]),
-            ...(upload.preview === undefined ? ['--prod'] : ['--alias', upload.preview]),
-            '--message',
-            upload.message,
-          ],
-        },
+        { cwd, env: { NETLIFY_AUTH_TOKEN: netlifyToken }, secrets: [netlifyToken], args },
+        log,
+      );
+    const send = () =>
+      netlifyCli(
+        [
+          'deploy',
+          '--dir',
+          upload.dir,
+          '--no-build',
+          '--site',
+          projectName,
+          ...(upload.preview === undefined ? ['--prod'] : ['--alias', upload.preview]),
+          '--message',
+          upload.message,
+        ],
         upload.log,
       );
+    try {
+      // The project is looked for first, --create or not. The tool's own --site-name never looks:
+      // it makes a project every time, and when the name is in use (by this very project, too) it
+      // makes another one with a random ending and publishes there.
+      const sent = await send();
+      if (sent.code === 0 || !upload.create || !NO_NETLIFY_PROJECT.test(sent.text)) return sent;
+      upload.log.info(`No Netlify project is named ${projectName} yet. Creating it:`);
+      // The plain API call, which fails on a name in use instead of picking another. It answers
+      // with everything Netlify knows about the project, which nobody needs to see.
+      const created = await netlifyCli(
+        team
+          ? [
+              'api',
+              'createSiteInTeam',
+              '--data',
+              JSON.stringify({ account_slug: team, body: { name: projectName } }),
+            ]
+          : ['api', 'createSite', '--data', JSON.stringify({ body: { name: projectName } })],
+        { ...upload.log, info: () => undefined },
+      );
+      if (created.code !== 0) {
+        for (const line of created.text.split('\n')) if (line.trim()) upload.log.info(`  ${line}`);
+        return { ...created, text: `${NETLIFY_CREATE_FAILED}\n${created.text}` };
+      }
+      return await send();
     } finally {
       rmSync(cwd, { recursive: true, force: true });
     }
   },
   explain: (config, text) =>
-    /project not found|site not found|no site id|could not find (the )?(site|project)/i.test(text)
-      ? `Netlify has no project named ${deployOf(config).projectName} that this token can see. Create it with \`pnpm jam deploy --create\`.`
-      : /unauthorized|not authorized|invalid access token|access denied/i.test(text)
-        ? 'Netlify refused the access token. Make a new one under User settings > Applications > Personal access tokens.'
-        : /multiple teams|specify (a )?team|--team/i.test(text)
-          ? 'The account has several teams: set "deploy": { "team": "…" } in config/site.jsonc to the team\'s slug.'
-          : undefined,
+    text.startsWith(NETLIFY_CREATE_FAILED) && /unprocessable|\b422\b|already|taken/i.test(text)
+      ? `The name ${deployOf(config).projectName} is in use by someone else on Netlify. Set another "deploy": { "projectName": "…" } in config/site.jsonc.`
+      : NO_NETLIFY_PROJECT.test(text)
+        ? `Netlify has no project named ${deployOf(config).projectName} that this token can see. Create it with \`pnpm jam deploy --create\`.`
+        : /unauthorized|not authorized|invalid access token|access denied/i.test(text)
+          ? 'Netlify refused the access token. Make a new one under User settings > Applications > Personal access tokens.'
+          : /multiple teams|specify (a )?team|--team/i.test(text)
+            ? 'The account has several teams: set "deploy": { "team": "…" } in config/site.jsonc to the team\'s slug.'
+            : undefined,
 };
 
 const github: Host = {

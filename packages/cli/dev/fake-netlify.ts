@@ -1,9 +1,11 @@
 /**
  * A stand-in for Netlify's CLI, for check-deploy.ts (JAM_NETLIFY names this file). It uploads
  * nothing: it writes what it was started with to FAKE_NETLIFY_LOG, then answers as
- * FAKE_NETLIFY_MODE says: "ok" (default), "no-site" or "echo-token".
+ * FAKE_NETLIFY_MODE says: "ok" (default), "no-site" (no such project until one is created),
+ * "name-taken" (the same, and the name is someone else's) or "echo-token". Like the real one,
+ * --site-name always makes another project.
  */
-import { appendFileSync, readdirSync } from 'node:fs';
+import { appendFileSync, readdirSync, readFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 const token = process.env.NETLIFY_AUTH_TOKEN ?? '';
@@ -20,8 +22,20 @@ if (process.env.FAKE_NETLIFY_LOG)
       files: folder ? readdirSync(folder).sort() : [],
     })}\n`,
   );
-const site = value('--site') ?? value('--site-name') ?? 'site';
-if (mode === 'no-site') {
+const missing = mode === 'no-site' || mode === 'name-taken';
+if (args[0] === 'api') {
+  if (mode === 'name-taken') {
+    console.error('Error: Unprocessable Entity');
+    process.exit(1);
+  }
+  console.log(JSON.stringify({ id: 'made-up', deploy_hook: 'not-for-the-log' }));
+  process.exit(0);
+}
+const created = process.env.FAKE_NETLIFY_LOG
+  ? readFileSync(process.env.FAKE_NETLIFY_LOG, 'utf8').includes('createSite')
+  : false;
+const site = value('--site') ?? `${value('--site-name') ?? 'site'}-1a2b3c4d`;
+if (missing && !created) {
   console.error(`Error: Project not found. Please rerun "netlify link"`);
   process.exit(1);
 }
